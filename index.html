@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#000000">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black">
+  <meta name="apple-mobile-web-app-title" content="15:00">
+  <link rel="manifest" href="manifest.json">
+  <link rel="apple-touch-icon" href="icon-192.png">
+  <link rel="stylesheet" href="style.css">
+  <title>15:00</title>
+</head>
+<body>
+
+  <!-- Header -->
+  <header class="app-header">
+    <h1 class="app-title">
+      <span>task</span>
+      <strong>15:00</strong>
+    </h1>
+    <button class="btn-add" id="btnAdd">+ new</button>
+  </header>
+
+  <!-- Time Bank Bar -->
+  <div class="bank-bar">
+    <span class="bank-label">time bank</span>
+    <span class="bank-value" id="bankValue">±00:00</span>
+  </div>
+
+  <!-- In-app notification bar -->
+  <div class="notif-bar" id="notifBar">
+    <span class="notif-icon">⚑</span>
+    <span class="notif-text" id="notifText"></span>
+    <button class="notif-start" id="notifStart">→ start</button>
+    <button class="notif-close" id="notifClose">×</button>
+  </div>
+
+  <!-- Add / Edit Form -->
+  <div class="add-form" id="addForm">
+    <div class="form-mode-label" id="formModeLabel"></div>
+    <input type="text" id="inputTask" placeholder="task name" maxlength="50" autocomplete="off">
+
+    <div class="form-row">
+      <label class="toggle-label">
+        <input type="checkbox" id="checkRepeat">
+        <span class="toggle-track"></span>
+        repeat
+      </label>
+      <button class="btn-form-delete" id="btnFormDelete">delete</button>
+      <button class="btn-submit" id="btnSubmit">add →</button>
+    </div>
+
+    <!-- Repeat Options -->
+    <div class="repeat-opts" id="repeatOpts">
+
+      <div class="ropt-row">
+        <span class="ropt-label">freq</span>
+        <div class="ropt-group" id="freqGroup">
+          <button class="ropt-btn" data-freq="daily">daily</button>
+          <button class="ropt-btn is-sel" data-freq="weekly">weekly</button>
+          <button class="ropt-btn" data-freq="monthly-date">mo·date</button>
+          <button class="ropt-btn" data-freq="monthly-day">mo·day</button>
+        </div>
+      </div>
+
+      <!-- weekly: day select -->
+      <div class="ropt-row" id="rowWeekDays">
+        <span class="ropt-label">day</span>
+        <div class="ropt-group">
+          <button class="ropt-btn ropt-wday is-sel" data-day="1">Mo</button>
+          <button class="ropt-btn ropt-wday" data-day="2">Tu</button>
+          <button class="ropt-btn ropt-wday" data-day="3">We</button>
+          <button class="ropt-btn ropt-wday" data-day="4">Th</button>
+          <button class="ropt-btn ropt-wday" data-day="5">Fr</button>
+          <button class="ropt-btn ropt-wday" data-day="6">Sa</button>
+          <button class="ropt-btn ropt-wday" data-day="0">Su</button>
+        </div>
+      </div>
+
+      <!-- monthly-date: date number -->
+      <div class="ropt-row" id="rowMonthDate">
+        <span class="ropt-label">date</span>
+        <input type="number" class="ropt-num" id="inputMonthDate" min="1" max="31" value="1">
+        <span class="ropt-unit">th</span>
+      </div>
+
+      <!-- monthly-day: week ordinal -->
+      <div class="ropt-row" id="rowMonthWeek">
+        <span class="ropt-label">week</span>
+        <div class="ropt-group">
+          <button class="ropt-btn ropt-week is-sel" data-week="1">1st</button>
+          <button class="ropt-btn ropt-week" data-week="2">2nd</button>
+          <button class="ropt-btn ropt-week" data-week="3">3rd</button>
+          <button class="ropt-btn ropt-week" data-week="4">4th</button>
+          <button class="ropt-btn ropt-week" data-week="-1">last</button>
+        </div>
+      </div>
+
+      <!-- monthly-day: weekday -->
+      <div class="ropt-row" id="rowMonthDay">
+        <span class="ropt-label">day</span>
+        <div class="ropt-group">
+          <button class="ropt-btn ropt-mday is-sel" data-day="1">Mo</button>
+          <button class="ropt-btn ropt-mday" data-day="2">Tu</button>
+          <button class="ropt-btn ropt-mday" data-day="3">We</button>
+          <button class="ropt-btn ropt-mday" data-day="4">Th</button>
+          <button class="ropt-btn ropt-mday" data-day="5">Fr</button>
+          <button class="ropt-btn ropt-mday" data-day="6">Sa</button>
+          <button class="ropt-btn ropt-mday" data-day="0">Su</button>
+        </div>
+      </div>
+
+      <!-- time -->
+      <div class="ropt-row">
+        <span class="ropt-label">time</span>
+        <input type="time" class="ropt-time" id="repeatTime" value="09:00">
+      </div>
+
+    </div><!-- /repeat-opts -->
+  </div>
+
+  <!-- Task List -->
+  <main class="task-list" id="taskList"></main>
+
+  <!-- Timer Screen -->
+  <div class="timer-screen" id="timerScreen">
+    <div class="timer-topbar">
+      <button class="btn-close-timer" id="btnClose">← back</button>
+      <span class="timer-task-label" id="timerTaskName"></span>
+    </div>
+
+    <div class="timer-center">
+      <div class="timer-time-wrap" id="timerTimeWrap">
+        <span class="timer-time" id="timerTime">15:00</span><span class="timer-cursor" id="timerCursor"></span>
+      </div>
+      <div class="timer-sub">
+        <span id="timerStatus">ready</span>
+        <span class="timer-pct" id="timerPct">100%</span>
+      </div>
+      <div class="timer-progress-wrap">
+        <div class="timer-progress-bar" id="timerBar"></div>
+      </div>
+      <div class="bank-delta" id="bankDelta"></div>
+    </div>
+
+    <div class="timer-controls">
+      <button class="btn-timer-txt" id="btnReset">
+        <span class="btn-timer-icon">↺</span>reset
+      </button>
+      <button class="btn-timer-txt btn-done" id="btnDone">
+        <span class="btn-timer-icon">✓</span>done
+      </button>
+      <button class="btn-timer-txt is-primary" id="btnTimerMain">
+        <span class="btn-timer-icon" id="btnTimerIcon">▶</span>
+        <span id="btnTimerLabel">start</span>
+      </button>
+    </div>
+
+    <div class="done-banner" id="doneBanner"></div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
